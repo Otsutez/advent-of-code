@@ -1,4 +1,4 @@
-fn get_map_and_moves(path: &str) -> (Vec<Vec<char>>, Vec<char>) {
+fn get_map_and_moves(path: &str, part_2: bool) -> (Vec<Vec<char>>, Vec<char>) {
     let data = std::fs::read_to_string(path).expect("file exists");
     // Get map
     let mut lines = data.lines();
@@ -7,7 +7,32 @@ fn get_map_and_moves(path: &str) -> (Vec<Vec<char>>, Vec<char>) {
         if line.is_empty() {
             break;
         }
-        map.push(line.chars().collect());
+        let mut line_vec = Vec::new();
+        line.chars().for_each(|c| {
+            if !part_2 {
+                line_vec.push(c)
+            } else {
+                match c {
+                    '#' => {
+                        line_vec.push('#');
+                        line_vec.push('#');
+                    }
+                    'O' => {
+                        line_vec.push('[');
+                        line_vec.push(']');
+                    }
+                    '@' => {
+                        line_vec.push('@');
+                        line_vec.push('.');
+                    }
+                    _ => {
+                        line_vec.push('.');
+                        line_vec.push('.');
+                    }
+                }
+            }
+        });
+        map.push(line_vec);
     }
 
     let mut moves = Vec::new();
@@ -51,7 +76,7 @@ fn get_sum_gps(map: &Vec<Vec<char>>) -> usize {
 }
 
 fn part_one() {
-    let (mut map, moves) = get_map_and_moves("input/day15");
+    let (mut map, moves) = get_map_and_moves("input/day15", false);
 
     let (mut x, mut y) = get_robot_pos(&map);
     for c in moves {
@@ -86,6 +111,12 @@ fn part_one() {
     println!("{}", get_sum_gps(&map));
 }
 
+fn part_two() {
+    let (map, moves) = get_map_and_moves("input/test", true);
+    print_map(&map);
+}
+
 fn main() {
-    part_one();
+    // part_one();
+    part_two();
 }
